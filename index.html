@@ -2,10 +2,67 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=https://live.fourhz.ai/app/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <title>AmphionLive</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 12vh auto 0; padding: 0 1.25rem; max-width: 30rem; }
+    ul { padding-inline-start: 1.25rem; }
+    li + li { margin-block-start: .5rem; }
+  </style>
 </head>
 <body>
-  <p><a href="https://live.fourhz.ai/app/">Open AmphionLive</a></p>
+  <main>
+    <h1>AmphionLive</h1>
+    <p id="site-status" role="status">Choose a site to continue.</p>
+    <ul id="demo-sites">
+      <li><a href="https://live.fourhz.cn/app/">live.fourhz.cn</a></li>
+      <li><a href="https://live.fourhz.ai/app/">live.fourhz.ai</a></li>
+    </ul>
+  </main>
+  <script>
+    const status = document.getElementById('site-status');
+    const sites = document.querySelectorAll('#demo-sites a');
+    const probes = [];
+    let finished = false;
+    let failed = 0;
+
+    function finish(site) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(deadline);
+      for (const probe of probes) {
+        probe.onload = null;
+        probe.onerror = null;
+        probe.removeAttribute('src');
+      }
+      if (site) {
+        window.location.replace(site.href);
+      } else {
+        status.textContent = 'Choose a site to continue.';
+      }
+    }
+
+    status.textContent = 'Checking both sites…';
+    const deadline = setTimeout(finish, 2500);
+    const cacheKey = Date.now().toString(36);
+
+    for (const site of sites) {
+      site.addEventListener('click', () => finish(), {once: true});
+      // Loading the app icon verifies that this origin can serve the web app.
+      // A fresh URL lets the browser test the visitor's current network.
+      const url = new URL('icons/icon.svg', site.href);
+      url.searchParams.set('probe', cacheKey);
+      const probe = new Image();
+      probes.push(probe);
+      probe.onload = () => finish(site);
+      probe.onerror = () => {
+        failed += 1;
+        if (failed === sites.length) finish();
+      };
+      probe.src = url.href;
+    }
+  </script>
 </body>
 </html>
