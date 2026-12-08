@@ -15,14 +15,13 @@
 <body>
   <main>
     <h1>AmphionLive</h1>
-    <p id="site-status" role="status">Choose a site to continue.</p>
+    <p>Choose a site to continue.</p>
     <ul id="demo-sites">
       <li><a href="https://live.fourhz.cn/app/">live.fourhz.cn</a></li>
       <li><a href="https://live.fourhz.ai/app/">live.fourhz.ai</a></li>
     </ul>
   </main>
   <script>
-    const status = document.getElementById('site-status');
     const sites = document.querySelectorAll('#demo-sites a');
     const probes = [];
     let finished = false;
@@ -39,12 +38,9 @@
       }
       if (site) {
         window.location.replace(site.href);
-      } else {
-        status.textContent = 'Choose a site to continue.';
       }
     }
 
-    status.textContent = 'Checking both sites…';
     const deadline = setTimeout(finish, 2500);
     const cacheKey = Date.now().toString(36);
 
