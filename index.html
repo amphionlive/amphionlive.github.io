@@ -11,9 +11,10 @@
     ul { padding-inline-start: 1.25rem; }
     li + li { margin-block-start: .5rem; }
   </style>
+  <noscript><style>#site-fallback { display: block; }</style></noscript>
 </head>
 <body>
-  <main>
+  <main id="site-fallback" hidden>
     <h1>AmphionLive</h1>
     <p>Choose a site to continue.</p>
     <ul id="demo-sites">
@@ -22,40 +23,33 @@
     </ul>
   </main>
   <script>
-    const sites = document.querySelectorAll('#demo-sites a');
+    const fallback = document.getElementById('site-fallback');
+    const sites = fallback.querySelectorAll('a');
     const probes = [];
-    let finished = false;
-    let failed = 0;
 
-    function finish(site) {
-      if (finished) return;
-      finished = true;
-      clearTimeout(deadline);
+    function stopProbes() {
       for (const probe of probes) {
         probe.onload = null;
-        probe.onerror = null;
         probe.removeAttribute('src');
-      }
-      if (site) {
-        window.location.replace(site.href);
       }
     }
 
-    const deadline = setTimeout(finish, 2500);
+    setTimeout(() => {
+      stopProbes();
+      fallback.hidden = false;
+    }, 4000);
     const cacheKey = Date.now().toString(36);
 
     for (const site of sites) {
-      site.addEventListener('click', () => finish(), {once: true});
       // Loading the app icon verifies that this origin can serve the web app.
       // A fresh URL lets the browser test the visitor's current network.
       const url = new URL('icons/icon.svg', site.href);
       url.searchParams.set('probe', cacheKey);
       const probe = new Image();
       probes.push(probe);
-      probe.onload = () => finish(site);
-      probe.onerror = () => {
-        failed += 1;
-        if (failed === sites.length) finish();
+      probe.onload = () => {
+        stopProbes();
+        window.location.replace(site.href);
       };
       probe.src = url.href;
     }
