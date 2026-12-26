@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>AmphionLive</title>
+  <title>AmphionLive 1.1 Preview</title>
   <style>
     :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
     body { margin: 12vh auto 0; padding: 0 1.25rem; max-width: 30rem; }
@@ -15,17 +15,41 @@
 </head>
 <body>
   <main id="site-fallback" hidden>
-    <h1>AmphionLive</h1>
+    <h1>AmphionLive 1.1 Preview</h1>
     <p>Choose a site to continue.</p>
     <ul id="demo-sites">
-      <li><a href="https://live.fourhz.cn/app/?lang=zh">live.fourhz.cn</a></li>
-      <li><a href="https://live.fourhz.ai/app/">live.fourhz.ai</a></li>
+      <li><a href="https://live.fourhz.cn/v1.1/?lang=zh">live.fourhz.cn</a></li>
+      <li><a href="https://live.fourhz.ai/v1.1/">live.fourhz.ai</a></li>
     </ul>
+    <p><a id="other-version" href="?version=1.0">Open AmphionLive 1.0</a></p>
   </main>
   <script>
     const fallback = document.getElementById('site-fallback');
-    const sites = fallback.querySelectorAll('a');
+    const sites = document.querySelectorAll('#demo-sites a');
     const probes = [];
+    const params = new URLSearchParams(location.search);
+    const lang = params.get('lang');
+    const embedded = params.get('embed') === '1' || window.self !== window.top;
+    const classic = embedded || params.get('version') === '1.0';
+    const other = document.getElementById('other-version');
+    other.hidden = embedded;
+    if (classic) {
+      document.title = fallback.querySelector('h1').textContent = 'AmphionLive 1.0';
+      other.href = '/v1.1/';
+      other.textContent = 'Open AmphionLive 1.1 Preview';
+    }
+    if (lang === 'en' || lang === 'zh') {
+      const url = new URL(other.href);
+      url.searchParams.set('lang', lang);
+      other.href = url.href;
+    }
+    for (const site of sites) {
+      const target = new URL(site.href);
+      if (lang === 'en' || lang === 'zh') target.searchParams.set('lang', lang);
+      if (classic) target.pathname = '/app/';
+      if (embedded) target.searchParams.set('embed', '1');
+      site.href = target.href;
+    }
 
     function stopProbes() {
       for (const probe of probes) {
@@ -34,7 +58,7 @@
       }
     }
 
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
       stopProbes();
       fallback.hidden = false;
     }, 4000);
@@ -48,6 +72,7 @@
       const probe = new Image();
       probes.push(probe);
       probe.onload = () => {
+        clearTimeout(timeout);
         stopProbes();
         window.location.replace(site.href);
       };
